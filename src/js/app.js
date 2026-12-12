@@ -678,7 +678,7 @@ function renderInfo() {
   const lic = [
     ['SlaxxREC', 'GPL-3.0-or-later', 'https://github.com/IT-DUMMKOPFEN/SlaxxREC'],
     ['Tauri', 'MIT / Apache-2.0', 'https://tauri.app'],
-    ['FFmpeg', 'GPL-3.0 (Build mit x264)', 'https://ffmpeg.org/legal.html'],
+    ['FFmpeg', 'GPL (mit x264) · Linux: System-FFmpeg', 'https://ffmpeg.org/legal.html'],
     ['x264', 'GPL-2.0-or-later', 'https://www.videolan.org/developers/x264.html'],
     ['cpal', 'Apache-2.0', 'https://github.com/RustAudio/cpal'],
     ['xcap', 'Apache-2.0', 'https://github.com/nashaofu/xcap'],

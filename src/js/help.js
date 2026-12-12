@@ -163,7 +163,7 @@ const HELP = {
 <h3>Linux</h3>
 <ul>
 <li>SlaxxREC ist für <b>X11/Xorg</b> gebaut (Standard bei Linux Mint Cinnamon). Unter Wayland melde dich bitte mit einer X11-Sitzung an.</li>
-<li>Ist auf dem System <code>ffmpeg</code> installiert, nutzt SlaxxREC diese Version (z. B. mit VA-API-Unterstützung). Sonst wird die mitgelieferte verwendet.</li>
+<li>SlaxxREC nutzt unter Linux das <code>ffmpeg</code> des Systems (mit VA-API-Unterstützung). Das .deb-Paket installiert es automatisch mit; für das AppImage ggf. <code>sudo apt install ffmpeg</code>.</li>
 <li>Das AppImage braucht ggf. <code>libfuse2</code>: <code>sudo apt install libfuse2</code>.</li>
 </ul>` },
 
@@ -351,7 +351,7 @@ const HELP = {
 <h3>Linux</h3>
 <ul>
 <li>SlaxxREC is built for <b>X11/Xorg</b> (the default on Linux Mint Cinnamon). On Wayland please log in with an X11 session.</li>
-<li>If <code>ffmpeg</code> is installed on the system, SlaxxREC uses it (e.g. with VA-API support). Otherwise the bundled one is used.</li>
+<li>On Linux SlaxxREC uses the system’s <code>ffmpeg</code> (with VA-API support). The .deb package installs it automatically; for the AppImage run <code>sudo apt install ffmpeg</code> if needed.</li>
 <li>The AppImage may need <code>libfuse2</code>: <code>sudo apt install libfuse2</code>.</li>
 </ul>` },
 

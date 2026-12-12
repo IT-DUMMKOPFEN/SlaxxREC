@@ -28,13 +28,18 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["app", "dmg", "nsis", "appimage", "deb"],
+    "targets": [
+      "app",
+      "dmg",
+      "nsis",
+      "appimage",
+      "deb"
+    ],
     "publisher": "IT-DUMMKOPFEN",
     "copyright": "© IT-DUMMKOPFEN – GPL-3.0",
     "category": "Video",
     "shortDescription": "Bildschirm- und Webcam-Recorder mit Screenshots",
     "longDescription": "SlaxxREC nimmt den Bildschirm, ein Fenster, einen Bereich oder die Webcam mit Ton als MP4 auf und macht Screenshots. Done by IT-DUMMKOPFEN.",
-    "externalBin": ["binaries/ffmpeg"],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -48,7 +53,10 @@
     },
     "windows": {
       "nsis": {
-        "languages": ["German", "English"],
+        "languages": [
+          "German",
+          "English"
+        ],
         "displayLanguageSelector": true,
         "installerIcon": "icons/icon.ico"
       }
@@ -58,7 +66,10 @@
         "bundleMediaFramework": false
       },
       "deb": {
-        "depends": ["libxtst6"]
+        "depends": [
+          "ffmpeg",
+          "libxtst6"
+        ]
       }
     }
   }

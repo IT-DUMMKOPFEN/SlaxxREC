@@ -78,7 +78,7 @@ jobs:
             timeout 180 ./src-tauri/target/release/slaxxrec.exe || true
           fi
           cat smoke.json || echo "no smoke result"
-          node -e "const r=require('./smoke.json'); console.log(JSON.stringify(r,null,2)); process.exit(r.ok?0:1)"
+          node -e "const r=require('./smoke.json'); console.log(JSON.stringify(r,null,2)); process.exit(r.ok && (!r.testRec || r.testRec.ok) ? 0 : 1)"
 
       - name: Collect files
         shell: bash

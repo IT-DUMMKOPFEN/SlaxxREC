@@ -334,7 +334,7 @@ pub fn camera_input(id: &str, size: &str, fps: u32) -> Vec<String> {
     }
     #[cfg(target_os = "linux")]
     {
-        a.extend(["-f".into(), "v4l2".into(), "-thread_queue_size".into(), "64".into()]);
+        a.extend(["-f".into(), "v4l2".into()]);
         if sized {
             a.extend(["-input_format".into(), "mjpeg".into(), "-video_size".into(), size.into()]);
         }
@@ -374,8 +374,6 @@ pub fn screen_input(g: &ScreenGrab, fps: u32, cursor: bool, clicks: bool) -> (Ve
         a.extend([
             "-f".into(),
             "gdigrab".into(),
-            "-thread_queue_size".into(),
-            "64".into(),
             "-framerate".into(),
             fps.to_string(),
             "-draw_mouse".into(),
@@ -398,8 +396,6 @@ pub fn screen_input(g: &ScreenGrab, fps: u32, cursor: bool, clicks: bool) -> (Ve
         a.extend([
             "-f".into(),
             "x11grab".into(),
-            "-thread_queue_size".into(),
-            "64".into(),
             "-framerate".into(),
             fps.to_string(),
             "-draw_mouse".into(),
@@ -429,8 +425,6 @@ pub fn screen_input(g: &ScreenGrab, fps: u32, cursor: bool, clicks: bool) -> (Ve
         a.extend([
             "-f".into(),
             "avfoundation".into(),
-            "-thread_queue_size".into(),
-            "64".into(),
             "-framerate".into(),
             fps.to_string(),
             "-capture_cursor".into(),

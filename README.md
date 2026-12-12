@@ -22,7 +22,7 @@ xattr -cr /Applications/SlaxxREC.app
 ```
 Danach unter *Systemeinstellungen → Datenschutz & Sicherheit* **Bildschirmaufnahme**, **Kamera**, **Mikrofon** und **Audioaufnahme** erlauben.
 
-**Linux:** `chmod +x SlaxxREC-*.AppImage` und starten (ggf. `sudo apt install libfuse2`) – oder das .deb-Paket installieren. SlaxxREC braucht eine **X11-Sitzung** (Standard bei Linux Mint Cinnamon).
+**Linux:** am einfachsten das **.deb-Paket** installieren (installiert `ffmpeg` automatisch mit). Für das AppImage: `sudo apt install ffmpeg libfuse2`, dann `chmod +x SlaxxREC-*.AppImage` und starten. SlaxxREC braucht eine **X11-Sitzung** (Standard bei Linux Mint Cinnamon).
 
 ### Funktionen
 - **Aufnahme** vom kompletten **Bildschirm** (mehrere Monitore), einem **Fenster**, einem frei gezogenen **Bereich** oder der **Webcam** – als **MP4 (H.264 + AAC)**
@@ -42,7 +42,7 @@ Danach unter *Systemeinstellungen → Datenschutz & Sicherheit* **Bildschirmaufn
 Voraussetzungen: [Rust](https://rustup.rs), Node.js 18+, unter Linux die Tauri-Abhängigkeiten (siehe `.github/workflows/build.yml`).
 ```
 npm install
-npm run ffmpeg        # lädt ein passendes ffmpeg nach src-tauri/binaries/
+npm run ffmpeg        # Windows/macOS: lädt ffmpeg nach src-tauri/binaries/ (Linux: sudo apt install ffmpeg)
 npx tauri build
 ```
 
@@ -65,7 +65,7 @@ xattr -cr /Applications/SlaxxREC.app
 ```
 Then allow **Screen Recording**, **Camera**, **Microphone** and **Audio Recording** under *System Settings → Privacy & Security*.
 
-**Linux:** `chmod +x SlaxxREC-*.AppImage` and start it (you may need `sudo apt install libfuse2`) – or install the .deb package. SlaxxREC needs an **X11 session** (the default on Linux Mint Cinnamon).
+**Linux:** easiest is the **.deb package** (it installs `ffmpeg` automatically). For the AppImage: `sudo apt install ffmpeg libfuse2`, then `chmod +x SlaxxREC-*.AppImage` and start it. SlaxxREC needs an **X11 session** (the default on Linux Mint Cinnamon).
 
 ### Features
 - **Record** a whole **screen** (multiple monitors), a **window**, a **region** you draw or the **webcam** – as **MP4 (H.264 + AAC)**
@@ -85,7 +85,7 @@ Then allow **Screen Recording**, **Camera**, **Microphone** and **Audio Recordin
 Requirements: [Rust](https://rustup.rs), Node.js 18+, on Linux the Tauri dependencies (see `.github/workflows/build.yml`).
 ```
 npm install
-npm run ffmpeg        # downloads a matching ffmpeg into src-tauri/binaries/
+npm run ffmpeg        # Windows/macOS: downloads ffmpeg into src-tauri/binaries/ (Linux: sudo apt install ffmpeg)
 npx tauri build
 ```
 
@@ -93,6 +93,6 @@ npx tauri build
 
 ## Lizenz / License
 SlaxxREC is free software under the **GNU General Public License v3.0 or later** – see [LICENSE](LICENSE).
-The bundled FFmpeg build is licensed under the GPL (it includes x264). FFmpeg is a trademark of Fabrice Bellard.
+The FFmpeg build bundled for Windows/macOS is licensed under the GPL (it includes x264). FFmpeg is a trademark of Fabrice Bellard.
 
 **Done by IT-DUMMKOPFEN**
