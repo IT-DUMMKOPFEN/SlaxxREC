@@ -1,0 +1,65 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SlaxxREC",
+  "version": "1.0.0",
+  "identifier": "de.itdummkopfen.slaxxrec",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "SlaxxREC",
+        "width": 1180,
+        "height": 800,
+        "minWidth": 940,
+        "minHeight": 640,
+        "center": true,
+        "dragDropEnabled": false,
+        "backgroundColor": "#060e1c"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg", "nsis", "appimage", "deb"],
+    "publisher": "IT-DUMMKOPFEN",
+    "copyright": "© IT-DUMMKOPFEN – GPL-3.0",
+    "category": "Video",
+    "shortDescription": "Bildschirm- und Webcam-Recorder mit Screenshots",
+    "longDescription": "SlaxxREC nimmt den Bildschirm, ein Fenster, einen Bereich oder die Webcam mit Ton als MP4 auf und macht Screenshots. Done by IT-DUMMKOPFEN.",
+    "externalBin": ["binaries/ffmpeg"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "13.0",
+      "signingIdentity": "-"
+    },
+    "windows": {
+      "nsis": {
+        "languages": ["German", "English"],
+        "displayLanguageSelector": true,
+        "installerIcon": "icons/icon.ico"
+      }
+    },
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": false
+      },
+      "deb": {
+        "depends": ["libxtst6"]
+      }
+    }
+  }
+}

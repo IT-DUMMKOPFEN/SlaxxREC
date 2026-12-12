@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SlaxxREC</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><img src="assets/logo-256.png" alt=""><span>Slaxx<b>REC</b></span></div>
+    <nav id="nav">
+      <button data-page="record" class="on"><i data-ic="rec"></i><span data-i18n="nav.record"></span></button>
+      <button data-page="shot"><i data-ic="camera"></i><span data-i18n="nav.shot"></span></button>
+      <button data-page="library"><i data-ic="folder"></i><span data-i18n="nav.library"></span></button>
+      <button data-page="settings"><i data-ic="gear"></i><span data-i18n="nav.settings"></span></button>
+      <button data-page="help"><i data-ic="help"></i><span data-i18n="nav.help"></span></button>
+      <button data-page="info"><i data-ic="info"></i><span data-i18n="nav.info"></span></button>
+    </nav>
+    <div class="hbtns">
+      <button class="iconbtn" id="btnLang" data-i18n-tip="tip.lang">DE</button>
+      <button class="iconbtn" id="btnTheme" data-i18n-tip="tip.theme"><i data-ic="moon"></i></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================= RECORD ======================= -->
+    <section class="page on" id="page-record">
+      <div id="waylandWarn" class="warnbox" style="display:none" data-i18n="set.waylandWarn"></div>
+      <div class="cols">
+        <div>
+          <div class="card">
+            <h2><i data-ic="target"></i><span data-i18n="src.title"></span></h2>
+            <div class="srcgrid" id="srcGrid">
+              <button class="srccard on" data-src="monitor"><i data-ic="monitor"></i><b data-i18n="src.monitor"></b><span data-i18n="src.monitor.d"></span></button>
+              <button class="srccard" data-src="window"><i data-ic="window"></i><b data-i18n="src.window"></b><span data-i18n="src.window.d"></span></button>
+              <button class="srccard" data-src="region"><i data-ic="region"></i><b data-i18n="src.region"></b><span data-i18n="src.region.d"></span></button>
+              <button class="srccard" data-src="webcam"><i data-ic="webcam"></i><b data-i18n="src.webcam"></b><span data-i18n="src.webcam.d"></span></button>
+            </div>
+
+            <!-- monitor -->
+            <div class="srcpanel" data-for="monitor">
+              <div class="toolrow"><span class="grow muted small" id="monCount"></span>
+                <button class="btn small" data-act="refresh"><i data-ic="refresh"></i><span data-i18n="src.refresh"></span></button></div>
+              <div class="thumbs" id="monList"></div>
+            </div>
+            <!-- window -->
+            <div class="srcpanel" data-for="window" hidden>
+              <div class="toolrow"><span class="grow muted small" id="winHint"></span>
+                <button class="btn small" data-act="refresh"><i data-ic="refresh"></i><span data-i18n="src.refresh"></span></button></div>
+              <div class="thumbs" id="winList"></div>
+            </div>
+            <!-- region -->
+            <div class="srcpanel" data-for="region" hidden>
+              <div class="toolrow">
+                <label data-i18n="src.regionOn"></label>
+                <select id="regionMon"></select>
+                <span class="grow"></span>
+                <button class="btn primary" id="btnPickRegion"><i data-ic="region"></i><span data-i18n="src.regionPick"></span></button>
+              </div>
+              <div class="regionbox"><div class="img" id="regionImg"></div><div><b id="regionText" data-i18n="src.regionNone"></b>
+                <div class="hint"><i data-ic="info"></i><span data-i18n="src.regionHint"></span></div></div></div>
+            </div>
+            <!-- webcam -->
+            <div class="srcpanel" data-for="webcam" hidden>
+              <div class="camwrap" style="margin-top:14px">
+                <div class="campreview" id="camPreview"><span data-i18n="src.previewOff"></span></div>
+                <div>
+                  <div class="field"><label data-i18n="src.camera"></label><select class="camSelect"></select></div>
+                  <div class="field"><label data-i18n="src.camSize"></label>
+                    <select data-set="camera_size">
+                      <option value="auto" data-i18n="src.camAuto"></option>
+                      <option value="640x480">640 × 480</option>
+                      <option value="1280x720">1280 × 720 (HD)</option>
+                      <option value="1920x1080">1920 × 1080 (Full HD)</option>
+                    </select></div>
+                  <div class="trow"><div class="tl"><b data-i18n="src.mirror"></b></div><label class="switch"><input type="checkbox" data-set="mirror"><span></span></label></div>
+                  <button class="btn small" data-act="refreshCams"><i data-ic="refresh"></i><span data-i18n="src.refresh"></span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="pipCard">
+            <div class="trow" style="padding-top:0">
+              <div class="tl"><b style="font-size:15px" data-i18n="pip.title"></b><span data-i18n="pip.desc"></span></div>
+              <label class="switch"><input type="checkbox" data-set="pip"><span></span></label>
+            </div>
+            <div id="pipBody" class="camwrap" style="grid-template-columns: 1fr auto; margin-top: 8px">
+              <div>
+                <div class="field"><label data-i18n="src.camera"></label><select class="camSelect"></select></div>
+                <div class="row"><span class="lbl" data-i18n="pip.corner"></span>
+                  <div class="corners" id="pipCorners"><button data-v="tl"></button><button data-v="tr"></button><button data-v="bl"></button><button data-v="br"></button></div></div>
+                <div class="row"><span class="lbl" data-i18n="pip.shape"></span>
+                  <div class="seg" data-seg="pip_shape" style="width:200px"><button data-v="round" data-i18n="pip.round"></button><button data-v="rect" data-i18n="pip.rect"></button></div></div>
+                <div class="row"><span class="lbl" data-i18n="pip.size"></span>
+                  <input type="range" min="10" max="40" step="1" data-set="pip_size" style="max-width:200px"><span class="val" data-val="pip_size"></span></div>
+                <div class="trow"><div class="tl"><b data-i18n="src.mirror"></b></div><label class="switch"><input type="checkbox" data-set="mirror"><span></span></label></div>
+              </div>
+              <div class="campreview small" id="pipPreview"></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2><i data-ic="speaker"></i><span data-i18n="audio.title"></span></h2>
+            <div class="trow"><div class="tl"><b data-i18n="audio.system"></b><span data-i18n="audio.system.d"></span></div>
+              <label class="switch"><input type="checkbox" data-set="system_audio"><span></span></label></div>
+            <div class="meter" id="meterSys"><i></i></div>
+            <div class="row sub" style="padding-left:0"><span class="lbl small" data-i18n="audio.volume"></span><input type="range" min="0" max="200" step="5" data-set="system_volume"><span class="val" data-val="system_volume" data-suffix="%"></span></div>
+            <div class="hint" id="sysHint" style="display:none"><i data-ic="info"></i><span></span></div>
+            <div class="trow" style="margin-top:6px"><div class="tl"><b data-i18n="audio.mic"></b></div>
+              <label class="switch"><input type="checkbox" data-set="mic"><span></span></label></div>
+            <div class="meter" id="meterMic"><i></i></div>
+            <div class="field"><select id="micSelect"></select></div>
+            <div class="row sub" style="padding-left:0"><span class="lbl small" data-i18n="audio.volume"></span><input type="range" min="0" max="200" step="5" data-set="mic_volume"><span class="val" data-val="mic_volume" data-suffix="%"></span></div>
+            <div class="field" data-i18n-tip="audio.tracksTip"><label data-i18n="audio.tracks"></label>
+              <div class="seg" data-seg="audio_tracks"><button data-v="mix" data-i18n="audio.mix"></button><button data-v="separate" data-i18n="audio.separate"></button></div></div>
+          </div>
+
+          <div class="card">
+            <h2><i data-ic="sliders"></i><span data-i18n="q.title"></span></h2>
+            <div class="field"><label data-i18n="q.level"></label>
+              <div class="seg" data-seg="quality">
+                <button data-v="0" data-i18n="q.l0"></button><button data-v="1" data-i18n="q.l1"></button><button data-v="2" data-i18n="q.l2"></button><button data-v="3" data-i18n="q.l3"></button><button data-v="4" data-i18n="q.l4"></button>
+              </div>
+              <div class="qdesc" id="qDesc"></div></div>
+            <div class="row"><span class="lbl" data-i18n="q.res"></span>
+              <select data-set="resolution" style="width:170px">
+                <option value="orig" data-i18n="q.orig"></option><option value="2160">2160p (4K)</option><option value="1440">1440p</option>
+                <option value="1080">1080p (Full HD)</option><option value="720">720p (HD)</option><option value="480">480p</option>
+              </select></div>
+            <div class="row"><span class="lbl" data-i18n="q.fps"></span>
+              <div class="seg" data-seg="fps" style="width:170px"><button data-v="15">15</button><button data-v="30">30</button><button data-v="60">60</button></div></div>
+            <div class="row"><span class="lbl" data-i18n="q.encoder"></span><select data-set="encoder" id="encSelect" style="width:170px"></select></div>
+            <div class="estimate"><div id="estimate"></div><div class="small muted" data-i18n="q.estimateNote"></div></div>
+          </div>
+
+          <div class="card">
+            <h2><i data-ic="gear"></i><span data-i18n="opt.title"></span></h2>
+            <div class="trow"><div class="tl"><b data-i18n="opt.cursor"></b></div><label class="switch"><input type="checkbox" data-set="cursor"><span></span></label></div>
+            <div class="trow" data-i18n-tip="opt.clicksLinuxTip"><div class="tl"><b data-i18n="opt.clicks"></b></div><label class="switch"><input type="checkbox" data-set="clicks"><span></span></label></div>
+            <div class="row"><span class="lbl" data-i18n="opt.countdown"></span>
+              <div class="seg" data-seg="countdown" style="width:170px"><button data-v="0" data-i18n="opt.off"></button><button data-v="3">3 s</button><button data-v="5">5 s</button></div></div>
+            <div class="trow"><div class="tl"><b data-i18n="opt.hide"></b></div><label class="switch"><input type="checkbox" data-set="hide_window"><span></span></label></div>
+            <div class="trow" data-i18n-tip="opt.barTip"><div class="tl"><b data-i18n="opt.bar"></b></div><label class="switch"><input type="checkbox" data-set="control_bar"><span></span></label></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="recbar">
+        <div class="recbar-inner" id="recIdle">
+          <div class="info"><b id="recSummary"></b><span id="recHotkey"></span></div>
+          <button class="bigrec" id="btnRec"><span class="dot"></span><span data-i18n="rec.start"></span></button>
+        </div>
+        <div class="recbar-inner" id="recLive" hidden>
+          <div class="live" id="liveState"><span class="dot"></span><div><div class="timer" id="recTimer">00:00</div><div class="small muted" id="recLiveText"></div></div></div>
+          <div class="info" style="text-align:right"><span id="recSize"></span></div>
+          <button class="btn" id="btnPause"><i data-ic="pause"></i><span data-i18n="rec.pause"></span></button>
+          <button class="btn danger" id="btnCancel"><i data-ic="trash"></i><span data-i18n="rec.cancel"></span></button>
+          <button class="bigrec" id="btnStop"><i data-ic="stop"></i><span data-i18n="rec.stop"></span></button>
+        </div>
+        <div class="recbar-inner" id="recSaving" hidden>
+          <div class="info"><b data-i18n="rec.saving"></b><div class="progress"><i id="saveProg"></i></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= SCREENSHOT ======================= -->
+    <section class="page" id="page-shot">
+      <div class="cols">
+        <div>
+          <div class="card">
+            <h2><i data-ic="camera"></i><span data-i18n="shot.title"></span></h2>
+            <div class="srcgrid" id="shotGrid" style="grid-template-columns: repeat(3, 1fr)">
+              <button class="srccard on" data-src="monitor"><i data-ic="monitor"></i><b data-i18n="src.monitor"></b><span data-i18n="shot.monitor.d"></span></button>
+              <button class="srccard" data-src="window"><i data-ic="window"></i><b data-i18n="src.window"></b><span data-i18n="shot.window.d"></span></button>
+              <button class="srccard" data-src="region"><i data-ic="region"></i><b data-i18n="src.region"></b><span data-i18n="shot.region.d"></span></button>
+            </div>
+            <div class="toolrow"><span class="grow muted small" id="shotHint"></span>
+              <button class="btn small" data-act="refreshShot"><i data-ic="refresh"></i><span data-i18n="src.refresh"></span></button></div>
+            <div class="thumbs" id="shotList"></div>
+          </div>
+          <div class="card">
+            <h2><i data-ic="image"></i><span data-i18n="shot.last"></span></h2>
+            <div id="shotLast" class="empty" data-i18n="shot.none"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <h2><i data-ic="sliders"></i><span data-i18n="opt.title"></span></h2>
+            <div class="row"><span class="lbl" data-i18n="shot.format"></span>
+              <div class="seg" data-seg="shot_format" style="width:170px"><button data-v="png">PNG</button><button data-v="jpg">JPG</button></div></div>
+            <div class="row" id="jpgRow"><span class="lbl" data-i18n="shot.quality"></span><input type="range" min="40" max="100" data-set="shot_quality" style="max-width:150px"><span class="val" data-val="shot_quality"></span></div>
+            <div class="row" data-i18n-tip="shot.delayTip"><span class="lbl" data-i18n="shot.delay"></span>
+              <div class="seg" data-seg="shot_delay" style="width:200px"><button data-v="0" data-i18n="opt.off"></button><button data-v="3">3 s</button><button data-v="5">5 s</button><button data-v="10">10 s</button></div></div>
+            <div class="trow"><div class="tl"><b data-i18n="shot.clipboard"></b></div><label class="switch"><input type="checkbox" data-set="shot_clipboard"><span></span></label></div>
+            <div class="trow"><div class="tl"><b data-i18n="shot.hide"></b></div><label class="switch"><input type="checkbox" data-set="shot_hide_window"><span></span></label></div>
+          </div>
+          <div style="text-align:center">
+            <button class="bigshot" id="btnShot"><i data-ic="camera"></i><span data-i18n="shot.take"></span></button>
+            <div class="small muted" style="margin-top:8px" id="shotHotkey"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= LIBRARY ======================= -->
+    <section class="page" id="page-library">
+      <div class="libtabs">
+        <div class="seg" id="libSeg" style="width:280px"><button data-v="video" class="on" data-i18n="lib.videos"></button><button data-v="shot" data-i18n="lib.shots"></button></div>
+        <span style="flex:1"></span>
+        <button class="btn small" id="libRefresh"><i data-ic="refresh"></i><span data-i18n="src.refresh"></span></button>
+        <button class="btn small" id="libFolder"><i data-ic="folder"></i><span data-i18n="lib.openFolder"></span></button>
+      </div>
+      <div class="libgrid" id="libGrid"></div>
+    </section>
+
+    <!-- ======================= SETTINGS ======================= -->
+    <section class="page" id="page-settings">
+      <div class="narrow">
+        <div class="card">
+          <h2><i data-ic="gear"></i><span data-i18n="set.general"></span></h2>
+          <div class="row"><span class="lbl" data-i18n="set.lang"></span>
+            <div class="seg" id="setLang" style="width:220px"><button data-v="de">Deutsch</button><button data-v="en">English</button></div></div>
+          <div class="row"><span class="lbl" data-i18n="set.theme"></span>
+            <div class="seg" id="setTheme" style="width:220px"><button data-v="light" data-i18n="set.light"></button><button data-v="dark" data-i18n="set.dark"></button></div></div>
+        </div>
+        <div class="card">
+          <h2><i data-ic="folder"></i><span data-i18n="set.folders"></span></h2>
+          <div class="pathrow"><span class="lbl" data-i18n="set.videoDir"></span><span class="p" id="pVideo"></span>
+            <button class="btn small" data-pick="video_dir" data-i18n="set.change"></button><button class="btn small" data-openp="video_dir" data-i18n="set.open"></button></div>
+          <div class="pathrow"><span class="lbl" data-i18n="set.shotDir"></span><span class="p" id="pShot"></span>
+            <button class="btn small" data-pick="shot_dir" data-i18n="set.change"></button><button class="btn small" data-openp="shot_dir" data-i18n="set.open"></button></div>
+        </div>
+        <div class="card">
+          <h2><i data-ic="keyboard"></i><span data-i18n="set.hotkeys"></span></h2>
+          <p class="muted small" data-i18n="set.hotkeysDesc"></p>
+          <div class="row"><span class="lbl" data-i18n="set.hkRecord"></span><input type="text" class="hk" data-hk="record" readonly></div>
+          <div class="row"><span class="lbl" data-i18n="set.hkPause"></span><input type="text" class="hk" data-hk="pause" readonly></div>
+          <div class="row"><span class="lbl" data-i18n="set.hkShot"></span><input type="text" class="hk" data-hk="screenshot" readonly></div>
+        </div>
+        <div style="text-align:right"><button class="btn danger" id="btnReset"><i data-ic="refresh"></i><span data-i18n="set.reset"></span></button></div>
+      </div>
+    </section>
+
+    <!-- ======================= HELP ======================= -->
+    <section class="page" id="page-help">
+      <div class="help"><div class="toc" id="helpToc"></div><div class="helpbody" id="helpBody"></div></div>
+    </section>
+
+    <!-- ======================= INFO ======================= -->
+    <section class="page" id="page-info">
+      <div class="narrow">
+        <div class="card about">
+          <img src="assets/logo-256.png" alt="SlaxxREC">
+          <h1>Slaxx<b>REC</b></h1>
+          <div class="muted" data-i18n="info.desc"></div>
+          <div class="done">Done by IT-DUMMKOPFEN</div>
+          <div style="margin-top:10px"><span class="link" data-url="https://github.com/IT-DUMMKOPFEN/SlaxxREC" data-i18n="info.github"></span></div>
+        </div>
+        <div class="card"><h2><i data-ic="info"></i><span data-i18n="info.system"></span></h2><div class="kv" id="infoKv"></div></div>
+        <div class="card"><h2><i data-ic="heart"></i><span data-i18n="info.family"></span></h2><div id="family" class="small"></div></div>
+        <div class="card"><h2><i data-ic="doc"></i><span data-i18n="info.licenses"></span></h2>
+          <p class="muted" data-i18n="info.license"></p>
+          <table class="lic" id="licTable"></table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="tooltip"></div>
+<div id="toasts"></div>
+<div id="dialog"><div class="box"><p id="dlgText"></p><div id="dlgExtra"></div><div class="btns" id="dlgBtns"></div></div></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/help.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

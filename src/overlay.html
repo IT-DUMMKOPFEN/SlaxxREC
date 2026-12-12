@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>SlaxxREC</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; font: 13px/1.3 Inter, "Segoe UI", system-ui, -apple-system, Roboto, Ubuntu, sans-serif; user-select: none; -webkit-user-select: none; }
+  body.select { background: #000; cursor: crosshair; }
+  #shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: none; }
+  #shade { position: absolute; inset: 0; pointer-events: none; }
+  #box { position: absolute; display: none; border: 2px solid #ff3b4e; box-shadow: 0 0 0 1px rgba(0,0,0,.5), 0 0 0 9999px rgba(0, 0, 0, .45); }
+  #box .h { position: absolute; width: 12px; height: 12px; background: #fff; border: 2px solid #ff3b4e; border-radius: 3px; }
+  #size { position: absolute; display: none; background: #ff3b4e; color: #fff; font-weight: 700; padding: 3px 8px; border-radius: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #help { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); background: rgba(10, 22, 44, .92); color: #e8f0fc; padding: 10px 16px; border-radius: 12px; border: 1px solid #29497d; display: flex; gap: 12px; align-items: center; box-shadow: 0 8px 26px rgba(0,0,0,.5); z-index: 5; cursor: default; }
+  #help button { border: 1px solid #29497d; background: #12254a; color: #e8f0fc; border-radius: 8px; padding: 6px 12px; font: inherit; font-weight: 700; cursor: pointer; }
+  #help button.ok { background: #ff3b4e; border-color: #ff3b4e; }
+  #dim { position: absolute; inset: 0; background: rgba(0,0,0,.45); pointer-events: none; }
+
+  /* countdown */
+  body.count { display: flex; align-items: center; justify-content: center; }
+  #count { width: 92%; height: 92%; border-radius: 50%; background: rgba(10, 22, 44, .82); border: 4px solid #ff3b4e; color: #fff; display: none; align-items: center; justify-content: center; font-size: 110px; font-weight: 900; box-shadow: 0 0 40px rgba(255, 59, 78, .6); }
+  #count.pop { animation: pop .9s ease-out; }
+  @keyframes pop { 0% { transform: scale(1.25); opacity: .2; } 30% { transform: scale(1); opacity: 1; } }
+
+  /* control bar */
+  #bar { display: none; position: absolute; inset: 4px; border-radius: 26px; background: rgba(10, 22, 44, .94); border: 1px solid #29497d; color: #e8f0fc; align-items: center; gap: 8px; padding: 0 8px 0 14px; box-shadow: 0 6px 20px rgba(0,0,0,.45); }
+  #bar .dot { width: 12px; height: 12px; border-radius: 50%; background: #ff3b4e; box-shadow: 0 0 0 4px rgba(255, 59, 78, .3); animation: pulse 1.2s infinite; flex: none; }
+  #bar.paused .dot { animation: none; background: #ffb547; box-shadow: 0 0 0 4px rgba(255, 181, 71, .3); }
+  #bar .time { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 64px; }
+  #bar .grip { flex: 1; height: 100%; cursor: grab; display: flex; align-items: center; color: #6a82aa; font-size: 11px; }
+  #bar button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #29497d; background: #12254a; color: #e8f0fc; display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; padding: 0; }
+  #bar button:hover { background: #183160; }
+  #bar button.stop { background: #ff3b4e; border-color: #ff3b4e; }
+  #bar svg { width: 16px; height: 16px; fill: currentColor; }
+  @keyframes pulse { 50% { opacity: .35; } }
+
+  /* recording overlay: region frame + click ripples */
+  #frame { position: absolute; display: none; outline: 3px dashed rgba(255, 59, 78, .9); outline-offset: 3px; pointer-events: none; }
+  .ripple { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 4px solid rgba(255, 213, 77, .95); background: rgba(255, 213, 77, .28); pointer-events: none; animation: rip .55s ease-out forwards; }
+  .ripple.right { border-color: rgba(127, 196, 255, .95); background: rgba(127, 196, 255, .28); }
+  @keyframes rip { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.15); opacity: 0; } }
+</style>
+</head>
+<body>
+  <img id="shot" alt="">
+  <div id="box"><div class="h" style="left:-7px;top:-7px"></div><div class="h" style="right:-7px;top:-7px"></div><div class="h" style="left:-7px;bottom:-7px"></div><div class="h" style="right:-7px;bottom:-7px"></div></div>
+  <div id="size"></div>
+  <div id="help" style="display:none"><span id="helpText"></span><button id="bFull"></button><button id="bCancel"></button><button id="bOk" class="ok"></button></div>
+  <div id="count"></div>
+  <div id="bar">
+    <span class="dot"></span><span class="time" id="time">00:00</span>
+    <div class="grip" data-tauri-drag-region>⋮⋮</div>
+    <button id="bPause"></button>
+    <button id="bShow"><svg viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 20h8" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
+    <button id="bStop" class="stop"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+  </div>
+  <div id="frame"></div>
+<script src="js/i18n.js"></script>
+<script src="js/overlay.js"></script>
+</body>
+</html>

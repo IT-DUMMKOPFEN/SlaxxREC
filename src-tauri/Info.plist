@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSCameraUsageDescription</key>
+  <string>SlaxxREC nimmt deine Webcam auf. / SlaxxREC records your webcam.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>SlaxxREC nimmt dein Mikrofon auf. / SlaxxREC records your microphone.</string>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>SlaxxREC nimmt den Systemton auf. / SlaxxREC records the system sound.</string>
+</dict>
+</plist>

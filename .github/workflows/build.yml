@@ -1,0 +1,137 @@
+name: Build SlaxxREC
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  release:
+    types: [ published ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            name: macOS-AppleSilicon
+            bundles: app,dmg
+          - os: windows-latest
+            name: Windows
+            bundles: nsis
+          - os: ubuntu-22.04
+            name: Linux-AppImage
+            bundles: appimage,deb
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libssl-dev libxcb1-dev libxrandr-dev libdbus-1-dev libpipewire-0.3-dev libegl-dev libgbm-dev libxi-dev libxtst-dev libasound2-dev libx11-dev patchelf file
+
+      - name: Install Tauri CLI
+        run: npm install
+
+      - name: Download FFmpeg
+        run: node scripts/fetch-ffmpeg.mjs
+
+      - name: FFmpeg capabilities
+        shell: bash
+        run: |
+          FF=$(ls src-tauri/binaries/ffmpeg-*)
+          "$FF" -hide_banner -devices 2>&1 | grep -E "gdigrab|dshow|avfoundation|x11grab|v4l2|lavfi" || true
+          "$FF" -hide_banner -encoders 2>&1 | grep -E "libx264|nvenc|qsv|amf|videotoolbox|vaapi|aac" || true
+
+      - name: Build
+        run: npx tauri build --bundles ${{ matrix.bundles }}
+
+      - name: Smoke test
+        shell: bash
+        run: |
+          export SLAXX_SMOKE="$PWD/smoke.json"
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            sudo apt-get install -y -qq xvfb > /dev/null
+            export SLAXX_TESTREC=1 SLAXX_TESTCAM="lavfi:testsrc=s=640x480:r=30"
+            export SLAXXREC_FFMPEG="$(ls $PWD/src-tauri/binaries/ffmpeg-*)"
+            timeout 180 xvfb-run -a -s "-screen 0 1280x800x24" ./src-tauri/target/release/slaxxrec || true
+          elif [ "$RUNNER_OS" = "macOS" ]; then
+            perl -e 'alarm 180; exec @ARGV' ./src-tauri/target/release/bundle/macos/SlaxxREC.app/Contents/MacOS/slaxxrec || true
+          else
+            export SLAXX_TESTREC=1
+            timeout 180 ./src-tauri/target/release/slaxxrec.exe || true
+          fi
+          cat smoke.json || echo "no smoke result"
+          node -e "const r=require('./smoke.json'); console.log(JSON.stringify(r,null,2)); process.exit(r.ok?0:1)"
+
+      - name: Collect files
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p out
+          B=src-tauri/target/release/bundle
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            cp $B/dmg/*.dmg "out/SlaxxREC-$VERSION-macOS-AppleSilicon.dmg"
+            ditto -c -k --keepParent "$B/macos/SlaxxREC.app" "out/SlaxxREC-$VERSION-macOS-AppleSilicon.zip"
+          elif [ "$RUNNER_OS" = "Windows" ]; then
+            cp $B/nsis/*.exe "out/SlaxxREC-$VERSION-Windows-Setup.exe"
+            mkdir -p portable
+            cp src-tauri/target/release/slaxxrec.exe portable/SlaxxREC.exe
+            cp src-tauri/target/release/ffmpeg.exe portable/ffmpeg.exe
+            (cd portable && 7z a -tzip "../out/SlaxxREC-$VERSION-Windows-Portable.zip" SlaxxREC.exe ffmpeg.exe > /dev/null)
+          else
+            cp $B/appimage/*.AppImage "out/SlaxxREC-$VERSION-Linux-x86_64.AppImage"
+            chmod +x out/*.AppImage
+            cp $B/deb/*.deb "out/SlaxxREC-$VERSION-Linux-amd64.deb" || true
+          fi
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SlaxxREC-${{ matrix.name }}
+          path: out/*
+          retention-days: 14
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          name: SlaxxREC ${{ github.ref_name }}
+          body: |
+            SlaxxREC ${{ github.ref_name }} – Done by IT-DUMMKOPFEN
+
+            **macOS (Apple Silicon):** DMG öffnen, SlaxxREC in „Programme“ ziehen. Weil die App nicht notarisiert ist, einmalig im Terminal:
+            `xattr -cr /Applications/SlaxxREC.app`
+            Danach Bildschirmaufnahme, Kamera, Mikrofon und Audioaufnahme in den Systemeinstellungen erlauben.
+            **Windows:** Setup.exe (Installer) oder Portable.zip (entpacken, SlaxxREC.exe starten – ffmpeg.exe muss daneben liegen).
+            **Linux:** AppImage ausführbar machen (`chmod +x`) und starten – oder das .deb-Paket (Debian/Ubuntu/Mint) installieren. X11-Sitzung erforderlich.
+
+            ---
+            **macOS (Apple Silicon):** open the DMG and drag SlaxxREC to “Applications”. Not notarized – run once: `xattr -cr /Applications/SlaxxREC.app`, then allow screen recording, camera, microphone and audio recording in System Settings.
+            **Windows:** Setup.exe (installer) or Portable.zip (unzip and start SlaxxREC.exe – keep ffmpeg.exe next to it).
+            **Linux:** make the AppImage executable (`chmod +x`) and start it – or install the .deb package (Debian/Ubuntu/Mint). Requires an X11 session.
