@@ -11,7 +11,7 @@ const HELP = {
 <li>Wähle unter <b>„Was soll aufgenommen werden?“</b> die Quelle: <b>Bildschirm</b>, <b>Fenster</b>, <b>Bereich</b> oder <b>Webcam</b>.</li>
 <li>Prüfe rechts den <b>Ton</b>: Systemton und/oder Mikrofon. Die Pegelanzeigen zeigen dir sofort, ob Ton ankommt.</li>
 <li>Stelle bei Bedarf die <b>Kompression</b> ein. „Hoch“ ist für die meisten Aufnahmen perfekt.</li>
-<li>Klicke auf den roten Knopf <b>„Aufnahme starten“</b> oder drücke <kbd>Strg</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (macOS: <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>R</kbd>).</li>
+<li>Klicke auf den roten Knopf <b>„Aufnahme starten“</b> oder drücke <kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd> (macOS: <kbd>⌘</kbd>+<kbd>⌥</kbd>+<kbd>R</kbd>).</li>
 </ol>
 <p>Nach dem Countdown läuft die Aufnahme. Beenden kannst du sie über die kleine <b>Steuerleiste</b>, das <b>Tray-/Menüleisten-Symbol</b>, das Tastenkürzel oder im Hauptfenster. Das fertige Video landet in deinem Video-Ordner unter <code>SlaxxREC</code>.</p>
 <div class="tip">Alle Einstellungen werden automatisch gespeichert – beim nächsten Start ist alles so, wie du es verlassen hast.</div>` },
@@ -103,8 +103,8 @@ const HELP = {
     { id: 'during', title: 'Während der Aufnahme', html: `
 <table>
 <tr><th>Aktion</th><th>So geht’s</th></tr>
-<tr><td><b>Pause / Weiter</b></td><td>Steuerleiste, Hauptfenster, Tray-Menü oder <kbd>Strg</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>. Pausen werden im Video einfach übersprungen.</td></tr>
-<tr><td><b>Stoppen &amp; speichern</b></td><td>Roter Stopp-Knopf, Tray-Menü oder <kbd>Strg</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>.</td></tr>
+<tr><td><b>Pause / Weiter</b></td><td>Steuerleiste, Hauptfenster, Tray-Menü oder <kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd>. Pausen werden im Video einfach übersprungen.</td></tr>
+<tr><td><b>Stoppen &amp; speichern</b></td><td>Roter Stopp-Knopf, Tray-Menü oder <kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd>.</td></tr>
 <tr><td><b>Verwerfen</b></td><td>Knopf „Verwerfen“ im Hauptfenster – die Aufnahme wird gelöscht.</td></tr>
 </table>
 <p>Nach dem Stoppen fügt SlaxxREC Bild und Ton zusammen. Das dauert meist nur wenige Sekunden. Danach kannst du das Video direkt <b>abspielen</b> oder <b>im Ordner zeigen</b>.</p>
@@ -118,7 +118,7 @@ const HELP = {
 <li><b>Bereich</b> – du ziehst einen Rahmen, genau wie bei der Bereichsaufnahme.</li>
 </ul>
 <p>Optionen: Format <b>PNG</b> (verlustfrei, ideal für Text und Oberflächen) oder <b>JPG</b> (kleiner, gut für Fotos), <b>Verzögerung</b> von 3/5/10 Sekunden (praktisch für geöffnete Menüs), <b>Zwischenablage</b> (direkt in andere Programme einfügen) und <b>SlaxxREC vorher ausblenden</b>.</p>
-<p>Mit dem Tastenkürzel <kbd>Strg</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> machst du jederzeit einen Screenshot mit den aktuellen Einstellungen.</p>` },
+<p>Mit dem Tastenkürzel <kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> machst du jederzeit einen Screenshot mit den aktuellen Einstellungen.</p>` },
 
     { id: 'library', title: 'Bibliothek', html: `
 <p>Die <b>Bibliothek</b> zeigt alle Videos und Screenshots aus deinen SlaxxREC-Ordnern, die neuesten zuerst – mit Vorschaubild, Größe und Datum.</p>
@@ -131,9 +131,9 @@ const HELP = {
     { id: 'hotkeys', title: 'Tastenkürzel', html: `
 <table>
 <tr><th>Funktion</th><th>Windows / Linux</th><th>macOS</th></tr>
-<tr><td>Aufnahme starten / stoppen</td><td><kbd>Strg</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd></td><td><kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>R</kbd></td></tr>
-<tr><td>Pause / Weiter</td><td><kbd>Strg</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></td><td><kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>P</kbd></td></tr>
-<tr><td>Screenshot</td><td><kbd>Strg</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td><kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>S</kbd></td></tr>
+<tr><td>Aufnahme starten / stoppen</td><td><kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd></td><td><kbd>⌘</kbd>+<kbd>⌥</kbd>+<kbd>R</kbd></td></tr>
+<tr><td>Pause / Weiter</td><td><kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd></td><td><kbd>⌘</kbd>+<kbd>⌥</kbd>+<kbd>P</kbd></td></tr>
+<tr><td>Screenshot</td><td><kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd></td><td><kbd>⌘</kbd>+<kbd>⌥</kbd>+<kbd>S</kbd></td></tr>
 </table>
 <p>Die Kürzel gelten <b>global</b> – also auch, wenn SlaxxREC im Hintergrund ist. Unter <b>Einstellungen</b> kannst du sie ändern: ins Feld klicken, neue Kombination drücken. <kbd>Entf</kbd> löscht ein Kürzel.</p>
 <p>Belegt ein anderes Programm dieselbe Kombination, meldet SlaxxREC das – wähle dann eine andere.</p>
@@ -199,7 +199,7 @@ const HELP = {
 <li>Under <b>“What do you want to record?”</b> pick the source: <b>Screen</b>, <b>Window</b>, <b>Region</b> or <b>Webcam</b>.</li>
 <li>Check the <b>sound</b> on the right: system sound and/or microphone. The level meters show you right away whether sound arrives.</li>
 <li>Adjust the <b>compression</b> if you like. “High” is perfect for most recordings.</li>
-<li>Click the red <b>“Start recording”</b> button or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> (macOS: <kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>R</kbd>).</li>
+<li>Click the red <b>“Start recording”</b> button or press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd> (macOS: <kbd>⌘</kbd>+<kbd>⌥</kbd>+<kbd>R</kbd>).</li>
 </ol>
 <p>After the countdown the recording runs. Stop it with the small <b>control bar</b>, the <b>tray / menu bar icon</b>, the shortcut or in the main window. The finished video is saved in your videos folder under <code>SlaxxREC</code>.</p>
 <div class="tip">All settings are saved automatically – next time everything is just as you left it.</div>` },
@@ -291,8 +291,8 @@ const HELP = {
     { id: 'during', title: 'During the recording', html: `
 <table>
 <tr><th>Action</th><th>How</th></tr>
-<tr><td><b>Pause / resume</b></td><td>Control bar, main window, tray menu or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>. Pauses are simply skipped in the video.</td></tr>
-<tr><td><b>Stop &amp; save</b></td><td>Red stop button, tray menu or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>.</td></tr>
+<tr><td><b>Pause / resume</b></td><td>Control bar, main window, tray menu or <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd>. Pauses are simply skipped in the video.</td></tr>
+<tr><td><b>Stop &amp; save</b></td><td>Red stop button, tray menu or <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd>.</td></tr>
 <tr><td><b>Discard</b></td><td>“Discard” button in the main window – the recording is deleted.</td></tr>
 </table>
 <p>After stopping, SlaxxREC joins picture and sound. This usually takes only a few seconds. Then you can <b>play</b> the video or <b>show it in its folder</b>.</p>
@@ -306,7 +306,7 @@ const HELP = {
 <li><b>Region</b> – you drag a frame, just like for region recording.</li>
 </ul>
 <p>Options: format <b>PNG</b> (lossless, ideal for text and user interfaces) or <b>JPG</b> (smaller, good for photos), a <b>delay</b> of 3/5/10 seconds (handy for open menus), <b>clipboard</b> (paste straight into other programs) and <b>hide SlaxxREC first</b>.</p>
-<p>The shortcut <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> takes a screenshot with the current settings at any time.</p>` },
+<p>The shortcut <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> takes a screenshot with the current settings at any time.</p>` },
 
     { id: 'library', title: 'Library', html: `
 <p>The <b>library</b> shows all videos and screenshots from your SlaxxREC folders, newest first – with preview, size and date.</p>
@@ -319,9 +319,9 @@ const HELP = {
     { id: 'hotkeys', title: 'Keyboard shortcuts', html: `
 <table>
 <tr><th>Function</th><th>Windows / Linux</th><th>macOS</th></tr>
-<tr><td>Start / stop recording</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd></td><td><kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>R</kbd></td></tr>
-<tr><td>Pause / resume</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd></td><td><kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>P</kbd></td></tr>
-<tr><td>Screenshot</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td><kbd>⌘</kbd>+<kbd>⇧</kbd>+<kbd>S</kbd></td></tr>
+<tr><td>Start / stop recording</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd></td><td><kbd>⌘</kbd>+<kbd>⌥</kbd>+<kbd>R</kbd></td></tr>
+<tr><td>Pause / resume</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd></td><td><kbd>⌘</kbd>+<kbd>⌥</kbd>+<kbd>P</kbd></td></tr>
+<tr><td>Screenshot</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd></td><td><kbd>⌘</kbd>+<kbd>⌥</kbd>+<kbd>S</kbd></td></tr>
 </table>
 <p>The shortcuts are <b>global</b> – they also work while SlaxxREC is in the background. Change them under <b>Settings</b>: click the field, press the new combination. <kbd>Delete</kbd> clears a shortcut.</p>
 <p>If another program already uses the same combination, SlaxxREC tells you – then pick a different one.</p>

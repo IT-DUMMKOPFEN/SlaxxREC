@@ -785,7 +785,7 @@ async function defaultSettings() {
     cursor: true, clicks: false, countdown: 3, hide_window: true, control_bar: true, camera: S.camera || '',
     camera_size: 'auto', pip: false, pip_corner: 'br', pip_shape: 'round', pip_size: 22, mirror: false,
     shot_format: 'png', shot_quality: 92, shot_delay: 0, shot_clipboard: true, shot_hide_window: true,
-    hotkeys: { record: 'CommandOrControl+Shift+R', pause: 'CommandOrControl+Shift+P', screenshot: 'CommandOrControl+Shift+S' },
+    hotkeys: { record: 'CommandOrControl+Alt+R', pause: 'CommandOrControl+Alt+P', screenshot: 'CommandOrControl+Alt+S' },
   };
 }
 

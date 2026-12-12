@@ -16,9 +16,9 @@ pub struct Hotkeys {
 impl Default for Hotkeys {
     fn default() -> Self {
         Hotkeys {
-            record: "CommandOrControl+Shift+R".into(),
-            pause: "CommandOrControl+Shift+P".into(),
-            screenshot: "CommandOrControl+Shift+S".into(),
+            record: "CommandOrControl+Alt+R".into(),
+            pause: "CommandOrControl+Alt+P".into(),
+            screenshot: "CommandOrControl+Alt+S".into(),
         }
     }
 }
