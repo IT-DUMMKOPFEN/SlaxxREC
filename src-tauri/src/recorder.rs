@@ -6,6 +6,7 @@
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Stdio};
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -40,6 +41,7 @@ struct Running {
     child: Child,
     stdin: Option<ChildStdin>,
     video_start: Arc<Mutex<Option<Instant>>>,
+    last_us: Arc<AtomicI64>,
     stderr: Arc<Mutex<String>>,
     video: PathBuf,
     audio: SegmentFiles,
@@ -49,6 +51,8 @@ struct Seg {
     video: PathBuf,
     audio: SegmentFiles,
     video_start: Option<Instant>,
+    /// encoded video length in seconds (from ffmpeg progress)
+    duration: f64,
 }
 
 pub struct Recorder {
@@ -211,19 +215,24 @@ fn build_args(
     Ok(a)
 }
 
-fn spawn(args: &[String], video: &Path) -> Result<(Child, Arc<Mutex<Option<Instant>>>, Arc<Mutex<String>>), String> {
+type Spawned = (Child, Arc<Mutex<Option<Instant>>>, Arc<AtomicI64>, Arc<Mutex<String>>);
+
+fn spawn(args: &[String], video: &Path) -> Result<Spawned, String> {
     let mut cmd = ffmpeg::command(ffmpeg::path());
     cmd.args(args).arg(video).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
     let mut child = cmd.spawn().map_err(|e| format!("ffmpeg: {e}"))?;
     let vs: Arc<Mutex<Option<Instant>>> = Arc::new(Mutex::new(None));
     let err: Arc<Mutex<String>> = Arc::new(Mutex::new(String::new()));
+    let last: Arc<AtomicI64> = Arc::new(AtomicI64::new(0));
     if let Some(out) = child.stdout.take() {
         let vs2 = vs.clone();
+        let last2 = last.clone();
         std::thread::spawn(move || {
             for line in BufReader::new(out).lines().map_while(Result::ok) {
                 if let Some(v) = line.strip_prefix("out_time_us=") {
                     if let Ok(us) = v.trim().parse::<i64>() {
                         if us > 0 {
+                            last2.store(us, Ordering::Relaxed);
                             let mut g = vs2.lock().unwrap();
                             if g.is_none() {
                                 *g = Instant::now().checked_sub(Duration::from_micros(us as u64));
@@ -252,7 +261,7 @@ fn spawn(args: &[String], video: &Path) -> Result<(Child, Arc<Mutex<Option<Insta
             }
         });
     }
-    Ok((child, vs, err))
+    Ok((child, vs, last, err))
 }
 
 /// Waits briefly; Err(stderr) if ffmpeg died right away.
@@ -323,7 +332,7 @@ impl Recorder {
         let video = self.work.join(format!("video_{idx}.mkv"));
         let audio = self.audio.begin_segment(&self.work, idx)?;
         let spawned = Instant::now();
-        let (mut child, vs, err) = match spawn(&self.args, &video) {
+        let (mut child, vs, last_us, err) = match spawn(&self.args, &video) {
             Ok(x) => x,
             Err(e) => {
                 self.audio.end_segment();
@@ -337,7 +346,7 @@ impl Recorder {
         }
         let stdin = child.stdin.take();
         self.seg_started = spawned;
-        self.cur = Some(Running { child, stdin, video_start: vs, stderr: err, video, audio });
+        self.cur = Some(Running { child, stdin, video_start: vs, last_us, stderr: err, video, audio });
         Ok(())
     }
 
@@ -362,8 +371,12 @@ impl Recorder {
             self.audio.end_segment();
             self.elapsed_before += self.seg_started.elapsed();
             let vs = *r.video_start.lock().unwrap();
+            let mut duration = probe_duration(&r.video).unwrap_or(0.0);
+            if duration <= 0.0 {
+                duration = r.last_us.load(Ordering::Relaxed) as f64 / 1_000_000.0;
+            }
             if r.video.exists() && std::fs::metadata(&r.video).map(|m| m.len() > 1024).unwrap_or(false) {
-                self.segs.push(Seg { video: r.video, audio: r.audio, video_start: vs });
+                self.segs.push(Seg { video: r.video, audio: r.audio, video_start: vs, duration });
             }
         }
     }
@@ -484,6 +497,13 @@ impl Recorder {
                 format!("[{i}:a]aresample=48000,adelay=delays={ms}:all=1")
             }
         };
+        // pad/cut every audio track to exactly the video length
+        let dur = seg.duration;
+        let pad = if dur > 0.0 {
+            format!("apad=whole_dur={dur:.3},atrim=end={dur:.3}")
+        } else {
+            "apad".to_string()
+        };
         let mut filters: Vec<String> = Vec::new();
         let mut maps: Vec<String> = vec!["-map".into(), "0:v".into()];
         let mut meta: Vec<String> = Vec::new();
@@ -494,14 +514,14 @@ impl Recorder {
                 filters.push(format!("{}[t{k}]", align(*i, *off)));
             }
             if tracks.len() == 1 {
-                filters.push("[t0]apad[aout]".into());
+                filters.push(format!("[t0]{pad}[aout]"));
             } else {
-                filters.push("[t0][t1]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.97,apad[aout]".into());
+                filters.push(format!("[t0][t1]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.97,{pad}[aout]"));
             }
             maps.extend(["-map".into(), "[aout]".into()]);
         } else {
             for (k, (i, off, title)) in tracks.iter().enumerate() {
-                filters.push(format!("{},apad[a{k}]", align(*i, *off)));
+                filters.push(format!("{},{pad}[a{k}]", align(*i, *off)));
                 maps.extend(["-map".into(), format!("[a{k}]")]);
                 meta.extend([format!("-metadata:s:a:{k}"), format!("title={title}")]);
             }
@@ -517,6 +537,9 @@ impl Recorder {
             args.extend(
                 ["-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-shortest"].iter().map(|s| s.to_string()),
             );
+            if dur > 0.0 {
+                args.extend(["-t".into(), format!("{dur:.3}")]);
+            }
         }
         args.extend(meta);
         args.extend(["-movflags".into(), "+faststart".into()]);
@@ -543,4 +566,25 @@ pub fn run_ffmpeg(args: &[String]) -> Result<(), String> {
         let e = String::from_utf8_lossy(&out.stderr).to_string();
         Err(e.chars().rev().take(1500).collect::<String>().chars().rev().collect())
     }
+}
+
+/// Length of a media file in seconds, read from ffmpeg's "Duration:" line.
+fn probe_duration(p: &Path) -> Option<f64> {
+    let out = ffmpeg::command(ffmpeg::path())
+        .args(["-hide_banner", "-i"])
+        .arg(p)
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .output()
+        .ok()?;
+    let txt = String::from_utf8_lossy(&out.stderr);
+    let pos = txt.find("Duration: ")?;
+    let t = &txt[pos + 10..];
+    let t = t.split(',').next()?.trim();
+    let mut parts = t.split(':');
+    let h: f64 = parts.next()?.parse().ok()?;
+    let m: f64 = parts.next()?.parse().ok()?;
+    let sec: f64 = parts.next()?.parse().ok()?;
+    let d = h * 3600.0 + m * 60.0 + sec;
+    if d > 0.0 { Some(d) } else { None }
 }

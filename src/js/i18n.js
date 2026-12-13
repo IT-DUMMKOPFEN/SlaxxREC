@@ -34,6 +34,7 @@ const STRINGS = {
     'audio.tracksTip': 'Getrennte Spuren lassen sich später im Videoschnitt (z. B. SlaxxCUT) einzeln regeln. Manche Player spielen nur die erste Spur ab.',
     'audio.noSystem': 'Systemton ist auf diesem System nicht verfügbar.',
     'audio.macSystem': 'Systemton benötigt macOS 14.6 oder neuer.',
+    'audio.macMeter': 'Unter macOS wird der Systemton erst beim Aufnehmen geöffnet – die Anzeige bleibt vorher leer.',
 
     'q.title': 'Qualität & Kompression', 'q.level': 'Kompression',
     'q.l0': 'Beste', 'q.l1': 'Hoch', 'q.l2': 'Mittel', 'q.l3': 'Klein', 'q.l4': 'Winzig',
@@ -134,6 +135,7 @@ const STRINGS = {
     'audio.tracksTip': 'Separate tracks can be adjusted individually in a video editor (e.g. SlaxxCUT). Some players only play the first track.',
     'audio.noSystem': 'System sound is not available on this system.',
     'audio.macSystem': 'System sound needs macOS 14.6 or newer.',
+    'audio.macMeter': 'On macOS the system sound is only opened while recording – the meter stays empty before.',
 
     'q.title': 'Quality & compression', 'q.level': 'Compression',
     'q.l0': 'Best', 'q.l1': 'High', 'q.l2': 'Medium', 'q.l3': 'Small', 'q.l4': 'Tiny',

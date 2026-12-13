@@ -852,6 +852,9 @@ async function init() {
     if (!info.systemAudio) {
       $('#sysHint').style.display = '';
       $('#sysHint span').textContent = info.os === 'macos' ? t('audio.macSystem') : t('audio.noSystem');
+    } else if (info.os === 'macos') {
+      $('#sysHint').style.display = '';
+      $('#sysHint span').textContent = t('audio.macMeter');
     }
     if (info.os === 'linux' && info.session === 'wayland') $('#waylandWarn').style.display = '';
     if (!info.ffmpeg) showError(t('rec.error'), t('rec.ffmpegMissing'));

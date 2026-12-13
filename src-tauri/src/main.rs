@@ -45,6 +45,7 @@ struct AppState {
     rec: Mutex<Option<Recorder>>,
     busy: Mutex<bool>, // countdown / saving in progress
     monitor_audio: Mutex<Option<audio::AudioEngine>>,
+    level_lock: Mutex<()>,
     cam_preview: Mutex<Option<Child>>,
     freeze: Mutex<Freeze>,
     last_rec: Mutex<Option<RecRequest>>,
@@ -130,13 +131,17 @@ async fn list_cameras() -> Vec<ffmpeg::Camera> {
 
 #[tauri::command]
 async fn start_level_monitor(st: St<'_>) -> Result<Vec<String>, String> {
+    // one start at a time, so no second audio stream is ever left open
+    let _guard = st.level_lock.lock().unwrap();
     if st.rec.lock().unwrap().is_some() {
         return Ok(vec![]);
     }
     let s = st.settings.lock().unwrap().clone();
     st.monitor_audio.lock().unwrap().take();
     let mic = if s.mic { Some((s.mic_device.clone(), s.mic_volume as f32 / 100.0)) } else { None };
-    let sys = if s.system_audio { Some(s.system_volume as f32 / 100.0) } else { None };
+    // macOS: the system-sound tap is only opened while recording. Keeping
+    // it open just for the level meter changed the headphone volume.
+    let sys = if s.system_audio && !cfg!(target_os = "macos") { Some(s.system_volume as f32 / 100.0) } else { None };
     if mic.is_none() && sys.is_none() {
         return Ok(vec![]);
     }
@@ -148,6 +153,7 @@ async fn start_level_monitor(st: St<'_>) -> Result<Vec<String>, String> {
 
 #[tauri::command]
 fn stop_level_monitor(st: St) {
+    let _guard = st.level_lock.lock().unwrap();
     st.monitor_audio.lock().unwrap().take();
 }
 
